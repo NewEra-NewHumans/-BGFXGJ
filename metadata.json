@@ -1,0 +1,6 @@
+{
+  "name": "表析工作台 · 离线表格分析与自动制表工具",
+  "description": "纯本地离线运行的表格分析、公式与Apps Script解析、错误体检自动修复、教学复刻与需求自动制表工作台，数据绝不上传云端。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
