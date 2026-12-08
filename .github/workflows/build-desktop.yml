@@ -1,0 +1,55 @@
+name: Build Portable Desktop Apps (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            flag: --win portable
+          - os: macos-latest
+            platform: mac
+            flag: --mac zip
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Package portable desktop binary
+        run: |
+          npm install --no-save electron electron-builder
+          npx electron-builder --config electron-builder.yml ${{ matrix.flag }} --publish never
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ matrix.platform }}
+          path: |
+            release/*.exe
+            release/*.zip
+          if-no-files-found: error

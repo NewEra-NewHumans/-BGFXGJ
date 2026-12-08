@@ -243,49 +243,49 @@ export function exportStandaloneHtmlReport(wb: WorkbookAnalysis) {
   triggerTextDownload(html, `${wb.name.replace(/\.[^.]+$/, '')}_离线分析报告.html`, 'text/html;charset=utf-8');
 }
 
-/** Package a complete Windows Offline Launcher + Electron/Node Kit (.zip) */
-export async function downloadWindowsOfflineKit() {
+/** Package Windows & macOS Portable (No-Install) Offline Launcher + Electron Kit (.zip) */
+export async function downloadPortableOfflineKit(target: 'windows' | 'macos' | 'all' = 'all') {
   const zip = new JSZip();
 
   zip.file(
-    'README-Windows离线安装说明.txt',
-    `表析工作台 - Windows 本地离线版部署与运行包
-==================================================
+    'README-Windows与macOS免安装版说明.txt',
+    `表析工作台 - Windows / macOS 离线免安装便携版运行指南
+============================================================
 
-隐私承诺：
-本工具所有解析、公式分析、错误修复、自动制表均在本地内存运行，
-不会向任何云端服务器上传您的表格数据或 Apps Script 代码。
+一、隐私承诺
+本工具所有解析、公式拆解、错误修复、自动制表均在您的电脑本地内存运行，
+断网可用，绝不向任何云端服务器上传您的表格数据。
 
-运行方式一（最简单 - Chrome / Edge 桌面独立应用模式，无需装 Node）：
-1. 在浏览器中打开本工具后，点击浏览器右上角菜单 -> "应用" -> "将此站点作为应用安装"（Edge/Chrome 均支持）。
-2. 安装后桌面会生成独立窗口图标，断网状态下同样可直接拖拽本地 .xlsx 文件运行！
+二、免安装直接运行方式（推荐）
+【Windows 免安装版】
+1. 方式 A（桌面应用独立窗口，零依赖）：用 Chrome / Edge 打开网页版后，点击地址栏右侧“安装”图标即可生成独立桌面窗口，断网照常拖拽分析本地 .xlsx 文件。
+2. 方式 B（本机绿色便携运行）：若本机有 Node.js 18+，将本包文件放到项目根目录，直接双击「Windows_免安装启动.bat」即可自动在本地启动独立窗口。
+3. 方式 C（生成真正单文件免安装 .exe）：执行 npm install -D electron electron-builder && npx electron-builder --config electron-builder.yml --win portable，即可生成「表析工作台-Windows免安装便携版.exe」（U盘拷走双击即用，无需安装）。
 
-运行方式二（Windows 本地 Node / Electron 离线桌面版打包）：
-1. 确保本机已安装 Node.js 18+（官网 nodejs.org 下载一次即可长期离线使用）。
-2. 将源码目录与本包内文件合并，或在本目录打开终端执行：
-   npm install
-   npm run build
-3. 双击运行「一键启动离线工作台.bat」，将自动在本地 127.0.0.1:4173 启动并打开独立窗口，全程断网可用！
-4. 如需打包成 Windows 独立 .exe 安装包：
-   npm install -D electron electron-builder
-   npx electron-builder --win nsis
-   生成的离线安装程序位于 dist-electron\\表析工作台 Setup.exe
+【macOS 免安装版】
+1. 方式 A（Safari / Chrome 独立应用）：Safari 点击「文件 -> 添加到程序坞」即可作为独立离线 App 使用。
+2. 方式 B（终端一键便携运行）：双击「macOS_免安装启动.command」（首次提示权限时执行 chmod +x macOS_免安装启动.command）。
+3. 方式 C（生成 macOS 免安装 .app.zip）：执行 npx electron-builder --config electron-builder.yml --mac zip，解压即可直接运行，支持 Apple Silicon (M系列) 与 Intel。
+
+三、GitHub Actions 云端自动打包（无需本地安装编译环境）
+项目已内置 .github/workflows/build-desktop.yml：推送到 GitHub 后在 Actions 页面点击 "Build Portable Desktop Apps" -> "Run workflow"，即可自动下载编译好的 Windows 免安装 .exe 与 macOS 免安装 .app.zip！
 `
   );
 
-  zip.file(
-    '一键启动离线工作台.bat',
-    `@echo off
+  if (target === 'windows' || target === 'all') {
+    zip.file(
+      'Windows_免安装启动.bat',
+      `@echo off
 chcp 65001 >nul
-title 表析工作台 - Windows 纯本地离线运行模式
+title 表析工作台 - Windows 免安装离线便携版
 echo ==================================================
-echo   表析工作台 · Windows 离线本地服务启动中...
+echo   表析工作台 · Windows 免安装离线版启动中...
 echo   数据仅保存在您的电脑本地，绝不上传云端
 echo ==================================================
 where node >nul 2>nul
 if %errorlevel% neq 0 (
-  echo [提示] 未检测到 Node.js，正在尝试使用 Edge 离线应用模式说明...
-  notepad README-Windows离线安装说明.txt
+  echo [提示] 本机未检测到 Node.js，请阅读说明文档或使用 GitHub Actions 自动打包单文件 .exe。
+  notepad README-Windows与macOS免安装版说明.txt
   pause
   exit /b
 )
@@ -298,7 +298,33 @@ start "" http://127.0.0.1:4173
 node local-offline-server.mjs
 pause
 `
-  );
+    );
+  }
+
+  if (target === 'macos' || target === 'all') {
+    zip.file(
+      'macOS_免安装启动.command',
+      `#!/bin/bash
+cd "$(dirname "$0")"
+echo "=================================================="
+echo "  表析工作台 · macOS 免安装离线版启动中..."
+echo "  数据仅保存在您的 Mac 本地，绝不上传云端"
+echo "=================================================="
+if ! command -v node >/dev/null 2>&1; then
+  echo "[提示] 未检测到 Node.js，可使用 Safari「添加到程序坞」或通过 GitHub Actions 生成免安装 .app.zip。"
+  open "README-Windows与macOS免安装版说明.txt"
+  exit 1
+fi
+if [ ! -d "dist" ]; then
+  echo "首次启动正在本地构建离线静态资源..."
+  npm install
+  npm run build
+fi
+(sleep 1 && open "http://127.0.0.1:4173") &
+node local-offline-server.mjs
+`
+    );
+  }
 
   zip.file(
     'local-offline-server.mjs',
@@ -327,14 +353,14 @@ http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
 }).listen(PORT, '127.0.0.1', () => {
-  console.log('表析工作台离线版已启动: http://127.0.0.1:' + PORT);
+  console.log('表析工作台离线便携版已启动: http://127.0.0.1:' + PORT);
 });
 `
   );
 
   zip.file(
     'electron-main.cjs',
-    `const { app, BrowserWindow } = require('electron');
+    `const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -345,9 +371,10 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
-  win.setMenuBarVisibility(false);
+  Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'dist', 'index.html'));
 }
 
@@ -362,9 +389,18 @@ app.on('window-all-closed', () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = '表析工作台_Windows离线安装启动包.zip';
+  a.download =
+    target === 'windows'
+      ? '表析工作台_Windows免安装便携包.zip'
+      : target === 'macos'
+      ? '表析工作台_macOS免安装便携包.zip'
+      : '表析工作台_Windows与macOS免安装便携包.zip';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+/** Keep legacy alias for any callers */
+export const downloadWindowsOfflineKit = () => downloadPortableOfflineKit('windows');
+

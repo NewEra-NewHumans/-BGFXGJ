@@ -1,0 +1,30 @@
+appId: com.sheetlens.offline
+productName: 表析工作台
+copyright: Copyright © 2026 SheetLens Offline
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - electron-main.cjs
+  - package.json
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: "表析工作台-Windows免安装便携版-${version}.${ext}"
+
+portable:
+  artifactName: "表析工作台-Windows免安装便携版-${version}.${ext}"
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  artifactName: "表析工作台-macOS免安装便携版-${version}-${arch}.${ext}"

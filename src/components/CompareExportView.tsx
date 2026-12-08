@@ -14,7 +14,7 @@ import type { HistoryRecord, WorkbookAnalysis } from '../types/workbook';
 import {
   buildMarkdownReport,
   compareWorkbooks,
-  downloadWindowsOfflineKit,
+  downloadPortableOfflineKit,
   exportStandaloneHtmlReport,
   exportWorkbookToXlsx,
   triggerTextDownload,
@@ -65,7 +65,7 @@ const EXTENDED_FEATURE_MATRIX = [
       '扩展：敏感个人隐私字段识别（手机号/身份证/薪资列本地隔离提示）与外部网络函数审计',
       '扩展：双表/修复前后版本逐格 Diff 对比（工作表增删、公式变更、数值变更）',
       '扩展：本地浏览器历史记录保存与随时回看 + 一键导出单文件离线 HTML / Markdown 报告',
-      '扩展：Windows 离线安装启动包生成（含一键启动 .bat、本地静态服务与 Electron 打包入口）',
+      '扩展：Windows / macOS 免安装便携离线启动包 + GitHub Actions 自动打包 .exe 与 .app.zip',
     ],
   },
 ];
@@ -155,29 +155,39 @@ export const CompareExportView: React.FC<CompareExportViewProps> = ({
           </div>
         </div>
 
-        {/* Windows Offline Kit */}
+        {/* Windows & macOS Portable Offline Kit */}
         <div className="bg-white border border-slate-200 rounded-lg p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-1.5">
             <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <MonitorDown className="w-4 h-4 text-emerald-700" />
-              <span>Windows 本地离线安装运行包</span>
+              <span>Windows / macOS 免安装便携离线版</span>
             </h2>
             <p className="text-xs text-slate-600 leading-relaxed">
-              下载 Windows 离线启动套件（含 <code className="bg-slate-100 px-1 rounded">一键启动离线工作台.bat</code>、本地静态服务与 Electron <code className="bg-slate-100 px-1 rounded">.exe</code> 打包配置），或直接使用 Chrome/Edge「安装为桌面应用」，实现完全断网本地运行。
+              下载免安装便携启动包（含 <code className="bg-slate-100 px-1 rounded">.bat</code> / <code className="bg-slate-100 px-1 rounded">.command</code> 一键运行脚本、Electron 便携入口），并已在源码仓库内置 GitHub Actions 自动构建配置，可在 GitHub 一键云端打包出单文件免安装 <code className="bg-slate-100 px-1 rounded">.exe</code> 与 macOS <code className="bg-slate-100 px-1 rounded">.app.zip</code>。
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
             <span className="text-xs text-slate-500">
-              数据持久化于本机硬盘 · 0 KB 云端上传
+              0 KB 云端上传 · 断网可用
             </span>
-            <button
-              type="button"
-              onClick={downloadWindowsOfflineKit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
-            >
-              <MonitorDown className="w-3.5 h-3.5" />
-              <span>下载 Windows 离线启动包 (.zip)</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => downloadPortableOfflineKit('windows')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
+              >
+                <MonitorDown className="w-3.5 h-3.5" />
+                <span>Windows 免安装包</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadPortableOfflineKit('macos')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+              >
+                <MonitorDown className="w-3.5 h-3.5" />
+                <span>macOS 免安装包</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
